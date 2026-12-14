@@ -8,7 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     gemini_api_key: str = Field(default="", repr=False)
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     database_path: str = "data/resume_analyzer.sqlite3"
     max_upload_mb: int = Field(default=10, ge=1, le=50)
     max_pdf_pages: int = Field(default=20, ge=1, le=100)
