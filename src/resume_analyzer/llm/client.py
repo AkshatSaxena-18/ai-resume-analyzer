@@ -45,6 +45,7 @@ class GeminiAnalyzer:
         self._model_client = model_client
         self._model = settings.gemini_model
         self._max_input_chars = settings.max_llm_input_chars
+        self._api_key = settings.gemini_api_key
 
     def analyze_resume(self, text: str) -> ResumeProfile:
         return self._analyze(text, ResumeProfile, resume_prompt)
@@ -74,7 +75,10 @@ class GeminiAnalyzer:
         except LLMIntegrationError:
             raise
         except Exception as exc:
-            raise LLMIntegrationError("Gemini analysis failed after retries.") from exc
+            message = str(exc).replace(self._api_key, "[redacted]")[:400]
+            raise LLMIntegrationError(
+                f"Gemini analysis failed after retries ({type(exc).__name__}): {message}"
+            ) from exc
 
     @retry(
         retry=retry_if_exception_type(Exception),
