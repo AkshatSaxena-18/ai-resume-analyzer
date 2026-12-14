@@ -10,7 +10,10 @@ def connect(database_path: str) -> sqlite3.Connection:
     path = Path(database_path)
     if path != Path(":memory:"):
         path.parent.mkdir(parents=True, exist_ok=True)
-    connection = sqlite3.connect(database_path)
+    # Streamlit may rerun a cached resource from a different script thread.
+    # SQLite access remains serialized by the application workflow, while this
+    # flag prevents the default thread-affinity error during reruns.
+    connection = sqlite3.connect(database_path, check_same_thread=False, timeout=30)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
     return connection
