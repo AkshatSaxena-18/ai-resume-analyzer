@@ -38,10 +38,12 @@ class GeminiAnalyzer:
         *,
         model_client: ContentGenerator | None = None,
     ) -> None:
+        self._client: genai.Client | None = None
         if model_client is None:
             if not settings.gemini_api_key:
                 raise LLMIntegrationError("GEMINI_API_KEY is not configured.")
-            model_client = genai.Client(api_key=settings.gemini_api_key).models
+            self._client = genai.Client(api_key=settings.gemini_api_key)
+            model_client = self._client.models
         self._model_client = model_client
         self._model = settings.gemini_model
         self._max_input_chars = settings.max_llm_input_chars
